@@ -26,7 +26,11 @@ export default function FatwaDetailPage() {
   useEffect(() => {
     if (!fatwa) return
     const seo = fatwa.seo
-    document.title = (seo && (lang === 'eng' ? seo.meta_title_eng : seo.meta_title_bm))
+    document.title = (seo && (
+      lang === 'eng' ? seo.meta_title_eng
+        : lang === 'ar' ? seo.meta_title_ar || seo.meta_title_bm
+          : seo.meta_title_bm
+    ))
       || `${pick(fatwa, 'title')} | iFATWAPERLIS`
     const setMeta = (name, content) => {
       if (!content) return
@@ -35,7 +39,9 @@ export default function FatwaDetailPage() {
       el.content = content
     }
     if (seo) {
-      setMeta('description', lang === 'eng' ? seo.meta_description_eng : seo.meta_description_bm)
+      setMeta('description', lang === 'eng' ? seo.meta_description_eng
+        : lang === 'ar' ? seo.meta_description_ar || seo.meta_description_bm
+          : seo.meta_description_bm)
       setMeta('robots', `${seo.robots_index ? 'index' : 'noindex'},${seo.robots_follow ? 'follow' : 'nofollow'}`)
     }
   }, [fatwa, lang, pick])
@@ -57,20 +63,17 @@ export default function FatwaDetailPage() {
         <main className="main">
           <header className="dhead">
             <h1>{pick(fatwa, 'title')}</h1>
-            {fatwa.title_eng && (
-              <div className="eng">{lang === 'eng' ? fatwa.title_bm : fatwa.title_eng}</div>
-            )}
             <div className="facts">
               <div className="fact"><b>{t('No. Keputusan', 'Decision No.')}</b>{fatwa.decision_no}</div>
               <div className="fact"><b>{t('Tahun Keputusan', 'Decision Year')}</b>{fatwa.decision_year}</div>
-              <div className="fact"><b>{t('Kategori', 'Category')}</b>{category ? pick(category, 'category_name') : '-'}</div>
+              <div className="fact"><b>{t('Kategori', 'Category', 'الفئة')}</b>{category ? pick(category, 'category_name') : '-'}</div>
               <div className="fact"><b>{t('Status', 'Status')}</b><StatusPill status={fatwa.status} /></div>
-              <div className="fact"><b>{t('Mesyuarat', 'Meeting')}</b>{meeting?.meeting_name || '-'}</div>
+              <div className="fact"><b>{t('Mesyuarat', 'Meeting', 'الاجتماع')}</b>{meeting ? pick(meeting, 'meeting_name') : '-'}</div>
               <div className="fact">
                 <b>{t('Tarikh Mesyuarat', 'Meeting Date')}</b>
                 {meeting ? `${formatDate(meeting.start_date)}${meeting.end_date ? ' – ' + formatDate(meeting.end_date) : ''}` : '-'}
               </div>
-              <div className="fact"><b>{t('Tarikh Hijrah', 'Hijri Date')}</b>{meeting?.hijri_date_text || '-'}</div>
+              <div className="fact"><b>{t('Tarikh Hijrah', 'Hijri Date')}</b>{meeting ? pick(meeting, 'hijri_date_text') : '-'}</div>
               <div className="fact"><b>{t('Paparan', 'Views')}</b>{fatwa.view_count.toLocaleString()}</div>
             </div>
           </header>
@@ -96,10 +99,10 @@ export default function FatwaDetailPage() {
                     <div>
                       <b>{s.full_name}</b>
                       <div style={{ color: '#7C8A83', fontSize: 12.5 }}>
-                        {s.position} · {s.institution}
+                        {pick(s, 'position')} · {pick(s, 'institution')}
                       </div>
                     </div>
-                    <span className="role">{row.role_in_fatwa}</span>
+                    <span className="role">{t(row.role_in_fatwa)}</span>
                   </div>
                 )
               })}
@@ -113,8 +116,8 @@ export default function FatwaDetailPage() {
                 if (!r) return null
                 return (
                   <div className="ref" key={id}>
-                    <span className="reft">{r.reference_type}</span>
-                    <b>{r.reference_title}</b> — {r.reference_detail}{' '}
+                    <span className="reft">{pick(r, 'reference_type')}</span>
+                    <b>{pick(r, 'reference_title')}</b> — {pick(r, 'reference_detail')}{' '}
                     {r.source_url && (
                       <a href={r.source_url} target="_blank" rel="noreferrer" style={{ color: '#0E5C46' }}>
                         {t('Lihat sumber', 'View source')}
@@ -130,14 +133,14 @@ export default function FatwaDetailPage() {
             <Section title={t('Dokumen Rasmi', 'Official Documents')}>
               {fatwa.documents.map((doc) => (
                 <div className="file" key={doc.document_id}>
-                  <div className="fic">{doc.document_type}</div>
+                  <div className="fic">{pick(doc, 'document_type')}</div>
                   <div>
-                    <b>{doc.document_title}</b>
+                    <b>{pick(doc, 'document_title')}</b>
                     <div style={{ color: '#7C8A83', fontSize: 12.5 }}>
-                      {doc.document_type} · {formatFileSize(doc.file_size)}
+                      {pick(doc, 'document_type')} · {formatFileSize(doc.file_size)}
                     </div>
                   </div>
-                  <a className="btn ghost sm" style={{ marginLeft: 'auto' }} href={doc.file_url} download>
+                  <a className="btn ghost sm" style={{ marginInlineStart: 'auto' }} href={doc.file_url} download>
                     {t('Muat turun', 'Download')}
                   </a>
                 </div>
@@ -185,8 +188,8 @@ export default function FatwaDetailPage() {
                   if (!target) return null
                   return (
                     <div className="rel" key={rel.related_id}>
-                      <Link to={`/fatwa/${target.slug_bm}`}>{pick(target, 'title')}</Link>
-                      <span>{rel.relationship_type}</span>
+                      <Link to={`/fatwa/${pick(target, 'slug')}`}>{pick(target, 'title')}</Link>
+                      <span>{t(rel.relationship_type)}</span>
                     </div>
                   )
                 })}

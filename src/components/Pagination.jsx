@@ -1,4 +1,7 @@
+import { useLanguage } from '../context/LanguageContext.jsx'
+
 export default function Pagination({ page, total, perPage, onChange, align = 'center' }) {
+  const { t } = useLanguage()
   const pages = Math.max(1, Math.ceil(total / perPage))
   if (pages <= 1) return null
 
@@ -10,15 +13,15 @@ export default function Pagination({ page, total, perPage, onChange, align = 'ce
 
   return (
     <div className="pager" style={{ justifyContent: align === 'right' ? 'flex-end' : 'center' }}>
-      <span onClick={() => page > 1 && onChange(page - 1)}>‹</span>
+      <button type="button" aria-label={t('Halaman sebelumnya')} disabled={page <= 1} onClick={() => onChange(page - 1)}>‹</button>
       {numbers.map((n, i) =>
         n === '…' ? (
           <span key={`e${i}`}>…</span>
         ) : (
-          <span key={n} className={n === page ? 'on' : ''} onClick={() => onChange(n)}>{n}</span>
+          <button type="button" key={n} className={n === page ? 'on' : ''} aria-current={n === page ? 'page' : undefined} onClick={() => onChange(n)}>{n}</button>
         )
       )}
-      <span onClick={() => page < pages && onChange(page + 1)}>›</span>
+      <button type="button" aria-label={t('Halaman seterusnya')} disabled={page >= pages} onClick={() => onChange(page + 1)}>›</button>
     </div>
   )
 }

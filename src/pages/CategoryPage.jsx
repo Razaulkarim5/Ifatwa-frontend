@@ -3,6 +3,7 @@ import * as api from '../api/client.js'
 import * as mock from '../data/mockData.js'
 import CategoryTree from '../components/CategoryTree.jsx'
 import { slugify } from '../utils/format.js'
+import { useLanguage } from '../context/LanguageContext.jsx'
 
 const EMPTY = {
   category_id: null, parent_category_id: '', category_name_bm: '', category_name_eng: '',
@@ -12,6 +13,7 @@ const EMPTY = {
 /** IF-09 — category management. CATEGORY is self-referencing through
  *  parent_category_id, so the screen pairs a tree with an edit form. */
 export default function CategoryPage() {
+  const { t, pick } = useLanguage()
   const [categories, setCategories] = useState([])
   const [selected, setSelected] = useState(EMPTY)
   const [saving, setSaving] = useState(false)
@@ -72,17 +74,17 @@ export default function CategoryPage() {
   return (
     <>
       <div className="ahead">
-        <h2>Pengurusan Kategori</h2>
+        <h2>{t('Pengurusan Kategori')}</h2>
         <div className="r">
           <button className="btn sm" onClick={() => { setSelected(EMPTY); setErrors({}) }}>
-            + Tambah Kategori
+            + {t('Tambah Kategori')}
           </button>
         </div>
       </div>
 
-      <div style={{ display: 'flex', gap: 18, alignItems: 'flex-start' }}>
+      <div className="admin-split" style={{ display: 'flex', gap: 18, alignItems: 'flex-start' }}>
         <div className="card" style={{ width: 360, flex: 'none' }}>
-          <h3>Struktur Kategori</h3>
+          <h3>{t('Struktur Kategori')}</h3>
           <div className="bd">
             <CategoryTree
               categories={categories}
@@ -92,39 +94,41 @@ export default function CategoryPage() {
               onSelect={(c) => { setSelected({ ...c, parent_category_id: c.parent_category_id || '' }); setErrors({}) }}
             />
             <div className="note">
-              Hierarki dibina daripada medan Kategori Induk. Kategori tanpa induk dipaparkan di peringkat utama.
+              {t('Hierarki dibina daripada medan Kategori Induk. Kategori tanpa induk dipaparkan di peringkat utama.')}
             </div>
           </div>
         </div>
 
         <div className="card" style={{ flex: 1 }}>
           <h3>
-            {selected.category_id ? `Sunting Kategori — ${selected.category_name_bm}` : 'Tambah Kategori Baharu'}
+            {selected.category_id
+              ? `${t('Sunting Kategori')} — ${pick(selected, 'category_name')}`
+              : t('Tambah Kategori Baharu')}
           </h3>
           <div className="bd">
             <div className="f">
-              <label>Kategori Induk</label>
+              <label>{t('Kategori Induk')}</label>
               <select className="in" value={selected.parent_category_id || ''}
                       onChange={(e) => setSelected({ ...selected, parent_category_id: e.target.value ? Number(e.target.value) : '' })}>
-                <option value="">— Tiada (kategori utama) —</option>
+                <option value="">{t('— Tiada (kategori utama) —')}</option>
                 {parentOptions.map((c) => (
-                  <option key={c.category_id} value={c.category_id}>{c.category_name_bm}</option>
+                  <option key={c.category_id} value={c.category_id}>{pick(c, 'category_name')}</option>
                 ))}
               </select>
               <div className="hint">
-                Kosongkan untuk menjadikannya kategori utama. Kategori sendiri dan sub-kategorinya tidak boleh dipilih.
+                {t('Kosongkan untuk menjadikannya kategori utama. Kategori sendiri dan sub-kategorinya tidak boleh dipilih.')}
               </div>
             </div>
 
             <div className="grid2">
               <div className="f">
-                <label>Nama Kategori (BM) <i>*</i></label>
+                <label>{t('Nama Kategori (BM)')} <i>*</i></label>
                 <input className="in" value={selected.category_name_bm}
                        onChange={(e) => setSelected({ ...selected, category_name_bm: e.target.value, slug_bm: slugify(e.target.value) })} />
-                {errors.category_name_bm && <div className="hint" style={{ color: '#B4483F' }}>{errors.category_name_bm}</div>}
+                {errors.category_name_bm && <div className="hint" style={{ color: '#B4483F' }}>{t(errors.category_name_bm)}</div>}
               </div>
               <div className="f">
-                <label>Nama Kategori (English)</label>
+                <label>{t('Nama Kategori (English)')}</label>
                 <input className="in" value={selected.category_name_eng || ''}
                        onChange={(e) => setSelected({ ...selected, category_name_eng: e.target.value, slug_eng: slugify(e.target.value) })} />
               </div>
@@ -132,13 +136,13 @@ export default function CategoryPage() {
 
             <div className="grid2">
               <div className="f">
-                <label>Slug (BM) <i>*</i></label>
+                <label>{t('Slug (BM)')} <i>*</i></label>
                 <input className="in" value={selected.slug_bm}
                        onChange={(e) => setSelected({ ...selected, slug_bm: e.target.value })} />
-                {errors.slug_bm && <div className="hint" style={{ color: '#B4483F' }}>{errors.slug_bm}</div>}
+                {errors.slug_bm && <div className="hint" style={{ color: '#B4483F' }}>{t(errors.slug_bm)}</div>}
               </div>
               <div className="f">
-                <label>Slug (English)</label>
+                <label>{t('Slug (English)')}</label>
                 <input className="in" value={selected.slug_eng || ''}
                        onChange={(e) => setSelected({ ...selected, slug_eng: e.target.value })} />
               </div>
@@ -146,30 +150,30 @@ export default function CategoryPage() {
 
             <div className="grid2">
               <div className="f">
-                <label>Keterangan (BM)</label>
+                <label>{t('Keterangan (BM)')}</label>
                 <textarea className="in ta" value={selected.description_bm || ''}
                           onChange={(e) => setSelected({ ...selected, description_bm: e.target.value })} />
               </div>
               <div className="f">
-                <label>Keterangan (English)</label>
-                <textarea className="in ta" placeholder="Belum diterjemahkan" value={selected.description_eng || ''}
+                <label>{t('Keterangan (English)')}</label>
+                <textarea className="in ta" placeholder={t('Belum diterjemahkan')} value={selected.description_eng || ''}
                           onChange={(e) => setSelected({ ...selected, description_eng: e.target.value })} />
               </div>
             </div>
 
             <div className="f">
-              <label>Status</label>
+              <label>{t('Status')}</label>
               <span className="chk link" onClick={() => setSelected({ ...selected, is_active: selected.is_active ? 0 : 1 })}>
-                <i className={selected.is_active ? 'on' : ''} />Aktif dan dipaparkan di portal awam
+                <i className={selected.is_active ? 'on' : ''} />{t('Aktif dan dipaparkan di portal awam')}
               </span>
               <div className="hint">
-                Kategori yang telah digunakan oleh fatwa tidak dipadam; nyahaktifkan sahaja untuk menjaga integriti rujukan.
+                {t('Kategori yang telah digunakan oleh fatwa tidak dipadam; nyahaktifkan sahaja untuk menjaga integriti rujukan.')}
               </div>
             </div>
 
             <div style={{ display: 'flex', gap: 9 }}>
-              <button className="btn sm" disabled={saving} onClick={save}>{saving ? 'Menyimpan...' : 'Simpan'}</button>
-              <button className="btn ghost sm" onClick={() => setSelected(EMPTY)}>Batal</button>
+              <button className="btn sm" disabled={saving} onClick={save}>{saving ? t('Menyimpan...') : t('Simpan')}</button>
+              <button className="btn ghost sm" onClick={() => setSelected(EMPTY)}>{t('Batal')}</button>
             </div>
           </div>
         </div>

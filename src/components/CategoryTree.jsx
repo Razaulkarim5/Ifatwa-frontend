@@ -5,7 +5,7 @@ import { useLanguage } from '../context/LanguageContext.jsx'
  * A NULL parent means the category sits at the top level.
  */
 export default function CategoryTree({ categories, counts = {}, selectedId, onSelect, showInactive = false }) {
-  const { pick } = useLanguage()
+  const { pick, t } = useLanguage()
   const visible = showInactive ? categories : categories.filter((c) => c.is_active)
   const roots = visible.filter((c) => !c.parent_category_id)
 
@@ -20,7 +20,7 @@ export default function CategoryTree({ categories, counts = {}, selectedId, onSe
     >
       {pick(cat, 'category_name')}{' '}
       <span className="n">
-        {cat.is_active ? `(${counts[cat.category_id] ?? 0})` : '— tidak aktif'}
+        {cat.is_active ? `(${counts[cat.category_id] ?? 0})` : `— ${t('tidak aktif')}`}
       </span>
     </span>
   )

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import * as api from '../api/client.js'
 import { slugify, formatFileSize } from '../utils/format.js'
+import { useLanguage } from '../context/LanguageContext.jsx'
 
 /**
  * IF-08 — add / edit fatwa. Each tab corresponds to one table related to
@@ -30,6 +31,7 @@ const EMPTY = {
 export default function FatwaFormPage() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const { t, pick } = useLanguage()
 
   const [tab, setTab] = useState(TABS[0])
   const [form, setForm] = useState(EMPTY)
@@ -108,28 +110,27 @@ export default function FatwaFormPage() {
     e.target.value = ''
   }
 
-  if (loading) return <div className="loading">Memuatkan rekod...</div>
+  if (loading) return <div className="loading">{t('Memuatkan rekod...')}</div>
 
   return (
     <>
       <div className="ahead">
-        <h2>{id ? `Sunting Fatwa — ${form.decision_no || form.fatwa_id}` : 'Tambah Fatwa Baharu'}</h2>
+        <h2>{id ? `${t('Sunting Fatwa')} — ${form.decision_no || form.fatwa_id}` : t('Tambah Fatwa Baharu')}</h2>
         <div className="r">
-          <button className="btn ghost sm" onClick={() => navigate(-1)}>Pratonton</button>
+          <button className="btn ghost sm" onClick={() => navigate(-1)}>{t('Pratonton')}</button>
           <button className="btn sm" disabled={saving} onClick={() => submit(form.status)}>
-            {saving ? 'Menyimpan...' : 'Simpan'}
+            {saving ? t('Menyimpan...') : t('Simpan')}
           </button>
         </div>
       </div>
 
       <div className="callout">
-        Medan bertanda <b>*</b> adalah wajib diisi. Maklumat tambahan seperti tag, ahli jawatankuasa,
-        rujukan dan dokumen diisi melalui tab di bawah.
+        {t('Medan bertanda * adalah wajib diisi. Maklumat tambahan seperti tag, ahli jawatankuasa, rujukan dan dokumen diisi melalui tab di bawah.')}
       </div>
 
       <div className="tabs">
         {TABS.map((name) => (
-          <span key={name} className={tab === name ? 'on' : ''} onClick={() => setTab(name)}>{name}</span>
+          <span key={name} className={tab === name ? 'on' : ''} onClick={() => setTab(name)}>{t(name)}</span>
         ))}
       </div>
 
@@ -137,27 +138,27 @@ export default function FatwaFormPage() {
         {tab === 'Maklumat Utama' && (
           <>
             <div className="grid2">
-              <Field label="Kategori" required error={errors.category_id} hint="Senarai dari jadual Kategori">
+              <Field label={t('Kategori', 'Category', 'الفئة')} required error={errors.category_id} hint="Senarai dari jadual Kategori">
                 <select className="in" value={form.category_id} onChange={(e) => set({ category_id: Number(e.target.value) })}>
-                  <option value="">— Pilih —</option>
+                  <option value="">{t('— Pilih —')}</option>
                   {lists.categories.filter((c) => c.is_active).map((c) => (
-                    <option key={c.category_id} value={c.category_id}>{c.category_name_bm}</option>
+                    <option key={c.category_id} value={c.category_id}>{pick(c, 'category_name')}</option>
                   ))}
                 </select>
               </Field>
-              <Field label="Mesyuarat" required error={errors.meeting_id} hint="Senarai dari jadual Mesyuarat">
+              <Field label={t('Mesyuarat', 'Meeting', 'الاجتماع')} required error={errors.meeting_id} hint="Senarai dari jadual Mesyuarat">
                 <select className="in" value={form.meeting_id} onChange={(e) => set({ meeting_id: Number(e.target.value) })}>
-                  <option value="">— Pilih —</option>
+                  <option value="">{t('— Pilih —')}</option>
                   {lists.meetings.map((m) => (
-                    <option key={m.meeting_id} value={m.meeting_id}>{m.meeting_name}</option>
+                    <option key={m.meeting_id} value={m.meeting_id}>{pick(m, 'meeting_name')}</option>
                   ))}
                 </select>
               </Field>
               <Field label="Editor / Unit Penerbit" required error={errors.editor_id} hint="Senarai dari jadual Editor">
                 <select className="in" value={form.editor_id} onChange={(e) => set({ editor_id: Number(e.target.value) })}>
-                  <option value="">— Pilih —</option>
+                  <option value="">{t('— Pilih —')}</option>
                   {lists.editors.filter((ed) => ed.is_active).map((ed) => (
-                    <option key={ed.editor_id} value={ed.editor_id}>{ed.editor_name}</option>
+                    <option key={ed.editor_id} value={ed.editor_id}>{pick(ed, 'editor_name')}</option>
                   ))}
                 </select>
               </Field>
@@ -197,15 +198,15 @@ export default function FatwaFormPage() {
               </Field>
               <Field label="Bahasa Utama" required>
                 <select className="in" value={form.language_code} onChange={(e) => set({ language_code: e.target.value })}>
-                  <option value="bm">Bahasa Melayu (bm)</option>
-                  <option value="en">English (en)</option>
+                  <option value="bm">{t('Bahasa Melayu (bm)')}</option>
+                  <option value="en">{t('English (en)')}</option>
                 </select>
               </Field>
               <Field label="Status Penerbitan" required hint="Draf / Diterbitkan / Arkib">
                 <select className="in" value={form.status} onChange={(e) => set({ status: e.target.value })}>
-                  <option value="draft">Draf</option>
-                  <option value="published">Diterbitkan</option>
-                  <option value="archived">Arkib</option>
+                  <option value="draft">{t('Draf')}</option>
+                  <option value="published">{t('Diterbitkan')}</option>
+                  <option value="archived">{t('Arkib')}</option>
                 </select>
               </Field>
             </div>
@@ -218,10 +219,10 @@ export default function FatwaFormPage() {
                 <input className="in" type="date" value={form.published_date || ''} onChange={(e) => set({ published_date: e.target.value })} />
               </Field>
               <Field label="Dicipta Pada">
-                <div className="in ro">{form.created_at || 'automatik'}</div>
+                <div className="in ro">{form.created_at || t('automatik')}</div>
               </Field>
               <Field label="Kemas Kini Terakhir">
-                <div className="in ro">{form.update_at || 'automatik'}</div>
+                <div className="in ro">{form.update_at || t('automatik')}</div>
               </Field>
             </div>
           </>
@@ -234,7 +235,7 @@ export default function FatwaFormPage() {
                 <textarea className="in ta" value={form.summary_bm} onChange={(e) => set({ summary_bm: e.target.value })} />
               </Field>
               <Field label="Ringkasan (English)">
-                <textarea className="in ta" placeholder="Belum diterjemahkan"
+                <textarea className="in ta" placeholder={t('Belum diterjemahkan')}
                           value={form.summary_eng} onChange={(e) => set({ summary_eng: e.target.value })} />
               </Field>
             </div>
@@ -254,15 +255,15 @@ export default function FatwaFormPage() {
                 const tag = lists.tags.find((t) => t.tag_id === tid)
                 return tag ? (
                   <span className="chip" key={tid}>
-                    {tag.tag_name_bm} <b onClick={() => toggleTag(tid)}>×</b>
+                    {pick(tag, 'tag_name')} <b onClick={() => toggleTag(tid)}>×</b>
                   </span>
                 ) : null
               })}
-              {form.tag_ids.length === 0 && <span className="hint">Tiada tag dipilih.</span>}
+              {form.tag_ids.length === 0 && <span className="hint">{t('Tiada tag dipilih.')}</span>}
             </div>
             {lists.tags.map((tag) => (
               <span className="chk link" key={tag.tag_id} onClick={() => toggleTag(tag.tag_id)}>
-                <i className={form.tag_ids.includes(tag.tag_id) ? 'on' : ''} />{tag.tag_name_bm}
+                <i className={form.tag_ids.includes(tag.tag_id) ? 'on' : ''} />{pick(tag, 'tag_name')}
               </span>
             ))}
           </Field>
@@ -274,20 +275,20 @@ export default function FatwaFormPage() {
               <div className="rowline" key={i}>
                 <select className="in" style={{ flex: 1 }} value={row.scholar_id}
                         onChange={(e) => updateScholar(i, { scholar_id: Number(e.target.value) })}>
-                  <option value="">— Pilih ahli —</option>
+                  <option value="">{t('Pilih ahli')}</option>
                   {lists.scholars.map((s) => (
                     <option key={s.scholar_id} value={s.scholar_id}>{s.full_name}</option>
                   ))}
                 </select>
                 <select className="in" style={{ width: 160 }} value={row.role_in_fatwa}
                         onChange={(e) => updateScholar(i, { role_in_fatwa: e.target.value })}>
-                  <option>Pengerusi</option><option>Ahli</option>
-                  <option>Pakar Rujuk</option><option>Setiausaha</option>
+                  <option value="Pengerusi">{t('Pengerusi')}</option><option value="Ahli">{t('Ahli')}</option>
+                  <option value="Pakar Rujuk">{t('Pakar Rujuk')}</option><option value="Setiausaha">{t('Setiausaha')}</option>
                 </select>
-                <span className="act d" onClick={() => removeScholar(i)}>Buang</span>
+                <span className="act d" onClick={() => removeScholar(i)}>{t('Buang')}</span>
               </div>
             ))}
-            <button className="btn ghost sm" onClick={addScholar}>+ Tambah ahli</button>
+            <button className="btn ghost sm" onClick={addScholar}>+ {t('Tambah ahli')}</button>
           </Field>
         )}
 
@@ -301,7 +302,7 @@ export default function FatwaFormPage() {
                         : [...form.reference_ids, r.reference_id]
                     })}>
                 <i className={form.reference_ids.includes(r.reference_id) ? 'on' : ''} />
-                <span className="reft">{r.reference_type}</span> {r.reference_title}
+                <span className="reft">{pick(r, 'reference_type')}</span> {pick(r, 'reference_title')}
               </span>
             ))}
           </Field>
@@ -311,21 +312,21 @@ export default function FatwaFormPage() {
           <Field label="Dokumen rasmi — dimuat naik ke jadual DOCUMENT">
             {form.documents.map((doc) => (
               <div className="file" key={doc.document_id}>
-                <div className="fic">{doc.document_type}</div>
+                <div className="fic">{pick(doc, 'document_type')}</div>
                 <div>
-                  <b>{doc.document_title}</b>
+                  <b>{pick(doc, 'document_title')}</b>
                   <div style={{ color: '#7C8A83', fontSize: 12.5 }}>
                     {doc.file_name} · {formatFileSize(doc.file_size)}
                   </div>
                 </div>
-                <span className="act d" style={{ marginLeft: 'auto' }}
+                <span className="act d" style={{ marginInlineStart: 'auto' }}
                       onClick={() => set({ documents: form.documents.filter((d) => d.document_id !== doc.document_id) })}>
-                  Buang
+                  {t('Buang')}
                 </span>
               </div>
             ))}
             <input type="file" accept=".pdf,.doc,.docx" onChange={onUpload} />
-            <div className="hint">file_name, mime_type dan file_size direkod secara automatik semasa muat naik.</div>
+            <div className="hint">{t('file_name, mime_type dan file_size direkod secara automatik semasa muat naik.')}</div>
           </Field>
         )}
 
@@ -335,25 +336,27 @@ export default function FatwaFormPage() {
               <div className="rowline" key={row.related_id}>
                 <select className="in" style={{ flex: 1 }} value={row.related_fatwa_id}
                         onChange={(e) => updateRelated(i, { related_fatwa_id: Number(e.target.value) })}>
-                  <option value="">— Pilih fatwa —</option>
+                  <option value="">{t('Pilih fatwa')}</option>
                   {lists.fatwas.filter((f) => f.fatwa_id !== form.fatwa_id).map((f) => (
-                    <option key={f.fatwa_id} value={f.fatwa_id}>{f.title_bm}</option>
+                    <option key={f.fatwa_id} value={f.fatwa_id}>{pick(f, 'title')}</option>
                   ))}
                 </select>
                 <select className="in" style={{ width: 180 }} value={row.relationship_type}
                         onChange={(e) => updateRelated(i, { relationship_type: e.target.value })}>
-                  <option>Topik serupa</option><option>Menggantikan</option><option>Penjelasan lanjut</option>
+                  <option value="Topik serupa">{t('Topik serupa')}</option>
+                  <option value="Menggantikan">{t('Menggantikan')}</option>
+                  <option value="Penjelasan lanjut">{t('Penjelasan lanjut')}</option>
                 </select>
-                <span className="act d" onClick={() => removeRelated(i)}>Buang</span>
+                <span className="act d" onClick={() => removeRelated(i)}>{t('Buang')}</span>
               </div>
             ))}
-            <button className="btn ghost sm" onClick={addRelated}>+ Tambah fatwa berkaitan</button>
+            <button className="btn ghost sm" onClick={addRelated}>+ {t('Tambah fatwa berkaitan')}</button>
           </Field>
         )}
 
         {tab === 'SEO' && (
           <>
-            <div className="callout">Satu rekod SEO_METADATA bagi setiap fatwa (hubungan 1:1).</div>
+            <div className="callout">{t('Satu rekod SEO_METADATA bagi setiap fatwa (hubungan 1:1).')}</div>
             <div className="grid2">
               <Field label="Meta title (BM)">
                 <input className="in" value={form.seo.meta_title_bm} onChange={(e) => setSeo({ meta_title_bm: e.target.value })} />
@@ -375,10 +378,10 @@ export default function FatwaFormPage() {
             </Field>
             <div className="f">
               <span className="chk link" onClick={() => setSeo({ robots_index: form.seo.robots_index ? 0 : 1 })}>
-                <i className={form.seo.robots_index ? 'on' : ''} />Benarkan enjin carian mengindeks halaman
+                <i className={form.seo.robots_index ? 'on' : ''} />{t('Benarkan enjin carian mengindeks halaman')}
               </span>
               <span className="chk link" onClick={() => setSeo({ robots_follow: form.seo.robots_follow ? 0 : 1 })}>
-                <i className={form.seo.robots_follow ? 'on' : ''} />Benarkan enjin carian mengikut pautan
+                <i className={form.seo.robots_follow ? 'on' : ''} />{t('Benarkan enjin carian mengikut pautan')}
               </span>
             </div>
             <div className="grid2">
@@ -391,10 +394,10 @@ export default function FatwaFormPage() {
       </div>
 
       <div className="foot">
-        <button className="btn ghost sm" onClick={() => navigate('/admin/fatwa')}>Batal</button>
+        <button className="btn ghost sm" onClick={() => navigate('/admin/fatwa')}>{t('Batal')}</button>
         <div className="right">
-          <button className="btn ghost sm" disabled={saving} onClick={() => submit('draft')}>Simpan sebagai Draf</button>
-          <button className="btn sm" disabled={saving} onClick={() => submit('published')}>Simpan &amp; Terbitkan</button>
+          <button className="btn ghost sm" disabled={saving} onClick={() => submit('draft')}>{t('Simpan sebagai Draf')}</button>
+          <button className="btn sm" disabled={saving} onClick={() => submit('published')}>{t('Simpan & Terbitkan')}</button>
         </div>
       </div>
     </>
@@ -402,12 +405,13 @@ export default function FatwaFormPage() {
 }
 
 function Field({ label, required, hint, error, children }) {
+  const { t } = useLanguage()
   return (
     <div className="f">
-      <label>{label} {required && <i>*</i>}</label>
+      <label>{t(label)} {required && <i>*</i>}</label>
       {children}
-      {error ? <div className="hint" style={{ color: '#B4483F' }}>{error}</div>
-             : hint ? <div className="hint">{hint}</div> : null}
+      {error ? <div className="hint" style={{ color: '#B4483F' }}>{t(error)}</div>
+             : hint ? <div className="hint">{t(hint)}</div> : null}
     </div>
   )
 }
@@ -415,10 +419,11 @@ function Field({ label, required, hint, error, children }) {
 /** Placeholder editor for the LONGTEXT columns. Swap the textarea for
  *  TinyMCE / CKEditor / Quill when the final editor is chosen. */
 function RichText({ value, onChange }) {
+  const { t } = useLanguage()
   return (
     <div className="editor">
       <div className="etool">
-        <b>B</b><i>I</i><span>• Senarai</span><span>Pautan</span><span>Petikan</span><span>Ayat Al-Quran</span>
+        <b>B</b><i>I</i><span>• {t('Senarai')}</span><span>{t('Pautan')}</span><span>{t('Petikan')}</span><span>{t('Ayat Al-Quran')}</span>
       </div>
       <textarea
         className="ebody"
