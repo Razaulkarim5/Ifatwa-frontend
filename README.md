@@ -31,7 +31,7 @@ src/
   api/client.js            one function per table; switches between mock and real API
   components/              PublicLayout, AdminLayout, CategoryTree, FatwaCard,
                            Pagination, StatusPill
-  context/LanguageContext  BM / ENG switch + _bm / _eng fallback logic
+  context/LanguageContext  BM / ENG / AR switch + bilingual and Arabic fallback logic
   data/mockData.js         sample rows, one array per table
   pages/                   the six screens
   utils/format.js          date, file size, slug, status label helpers
@@ -61,6 +61,7 @@ and `seo`, matching the junction and child tables in the schema.
 
 ## Notes for the rest of the build
 
+- The public portal and admin module support Bahasa Melayu, English, and Arabic. Bundled sample records include translations for all three languages; real API records should provide `_eng` and `_ar` fields for translated content. Missing translations fall back to the base or Bahasa Melayu value. Arabic uses right-to-left layout. Layouts adapt for narrow mobile screens, with wide admin tables kept scrollable.
 - The rich text editor in the fatwa form is a plain textarea placeholder —
   replace `RichText` in `pages/FatwaFormPage.jsx` with TinyMCE, CKEditor or
   Quill for `content_bm` / `content_eng` (LONGTEXT).
